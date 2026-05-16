@@ -1,0 +1,56 @@
+// Candidate patch snippet for OpenClaw runtime config
+// Purpose: enable LifeSpan Pilot Operator in isolated Telegram topic
+// NOTE: Do not commit real secrets. Keep refs/env placeholders only.
+
+{
+  agents: {
+    "lifespan-pilot-operator": {
+      enabled: true,
+      roleSpec: "docs/experiments/proposals/lifespan-pilot-operator-role-spec.md",
+      runbook: "docs/experiments/proposals/lifespan-pilot-operator-runbook.md",
+      capabilities: ["telegram-topic-operations", "intake-triage", "safe-escalation"],
+      metadata: {
+        releaseTrack: "pilot",
+        owner: "ops",
+      },
+    },
+  },
+
+  channels: {
+    telegram: {
+      accountRef: "<TELEGRAM_ACCOUNT_REF>",
+      tokenRef: "env:TELEGRAM_BOT_TOKEN_LIFESPAN",
+      groups: [
+        {
+          chatId: -1003699407982,
+          topicIsolation: true,
+          topics: [
+            {
+              topicId: 482,
+              label: "lifespan-pilot-operator",
+              starterMessageId: 2557,
+              policy: {
+                groupAllowFrom: [220794853],
+                allowlist: [220794853],
+              },
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  bindings: {
+    "lifespan-pilot-operator": {
+      agent: "lifespan-pilot-operator",
+      channel: "telegram",
+      target: {
+        chatId: -1003699407982,
+        topicId: 482,
+      },
+      policy: {
+        allowFromTelegramUserIds: [220794853],
+      },
+    },
+  },
+}

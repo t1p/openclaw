@@ -1,0 +1,88 @@
+// OpenClawConfig example for lifespan-pilot-operator
+// ВНИМАНИЕ: это пример с placeholder-значениями. Не используйте в проде без замены.
+
+{
+  // Схема/версия конфига платформы
+  version: "1",
+
+  // Каталог агентов, доступных для маршрутизации
+  agents: {
+    list: [
+      {
+        // Уникальный идентификатор агента
+        agentId: "lifespan-pilot-operator",
+
+        // Человекочитаемое имя
+        title: "LifeSpan Pilot Operator",
+
+        // Флаг включения (в примере true, для прода включайте через релиз-процесс)
+        enabled: true,
+
+        // Ссылка на спецификацию роли/промпт-пак
+        roleSpecRef: "docs/experiments/proposals/lifespan-pilot-operator-role-spec.md",
+
+        // Метаданные треков и стадий для валидации маршрутизации
+        capabilities: {
+          tracks: ["Advisor", "Circle", "MVP", "Operator"],
+          stages: ["S0", "S1", "S2", "S3", "S4", "S5"],
+          defaultTrack: "Advisor"
+        },
+
+        // Граница безопасности (не храните здесь клинические правила с секретами)
+        safety: {
+          noDiagnosis: true,
+          noTreatment: true,
+          escalationOnRedFlags: true
+        }
+      }
+    ]
+  },
+
+  // Привязки маршрутизации агент <-> канал
+  bindings: [
+    {
+      bindingId: "binding-lifespan-pilot-operator-telegram-contour-a",
+      agentId: "lifespan-pilot-operator",
+      channel: "telegram",
+
+      // Логический контур/проект
+      scope: {
+        contour: "A",
+        topicLabel: "контур А"
+      },
+
+      // Политика направления сообщений
+      direction: "bidirectional",
+
+      enabled: true
+    }
+  ],
+
+  // Канальные настройки
+  channels: {
+    telegram: {
+      // Ссылка на аккаунт интеграции Telegram (placeholder)
+      // Пример реального значения: "ops-telegram-main"
+      accountRef: "<TELEGRAM_ACCOUNT_REF>",
+
+      // Идентификатор чата (placeholder)
+      // Пример формата: "-1001234567890"
+      chatId: "<TELEGRAM_CHAT_ID>",
+
+      // Идентификатор топика (placeholder)
+      // Пример формата: "482"
+      topicId: "<TELEGRAM_TOPIC_ID>",
+
+      // Секрет хранится только во внешнем secret manager
+      // Примеры: "env:TELEGRAM_BOT_TOKEN" или "vault:kv/data/prod/telegram#token"
+      botTokenRef: "env:TELEGRAM_BOT_TOKEN",
+
+      // Дополнительные опции доставки
+      options: {
+        parseMode: "Markdown",
+        disableWebPagePreview: true,
+        disableNotification: false
+      }
+    }
+  }
+}
